@@ -11,7 +11,7 @@
 
 <br />
 
-![2026 Abu Dhabi GP Predicted Podium](assets/Predicted_podium.jpg)
+![2026 Abu Dhabi GP Predicted Podium](predicted_podium.jpg)
 
 [Predictions](#-2026-abu-dhabi-gp-predictions) •
 [Architecture](#-pipeline-architecture) •
