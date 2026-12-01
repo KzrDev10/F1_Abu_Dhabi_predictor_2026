@@ -120,8 +120,7 @@ flowchart LR
 
 ```text
 F1_Abu_Dhabi_predictor_2026/
-├── assets/
-│   └── predicted_podium.png             # Podium forecast banner
+├──predicted_podium.jpg             # Podium forecast banner
 ├── Historical_race_data_extraction.py   # Pulls 2014–2025 Abu Dhabi GP results via FastF1
 ├── Current_2026_race_data_extraction.py # Pulls all completed 2026 season race results
 ├── Qualifying_data.py                   # Script stub for Dec 5 qualifying ingestion
