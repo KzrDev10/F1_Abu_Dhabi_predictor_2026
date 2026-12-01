@@ -89,3 +89,42 @@ flowchart LR
     E --> F["Temporal Split<br/>(Validate on Last 2 Rounds of 2026)"]
     F --> G["XGBRanker (rank:ndcg)<br/>Grouped by qid = Race_ID"]
     G --> H[2026 Abu Dhabi 22-Car Ranking]
+
+```
+
+
+## 🧠 Model Design & Diagnostics
+
+### Feature Engineering (83 Features)
+* **`GridPosition`:** Starting grid slot (DNFs / missing values imputed to `22`).
+* **`Rolling_Avg_Pos`:** Driver's 5-race rolling average finish, strictly computed with `.shift(1)` inside `groupby('DriverId')` to eliminate target leakage.
+* **`Is_Abu_Dhabi`:** Binary circuit flag distinguishing Yas Marina historical runs from other 2026 rounds.
+* **Categorical Encodings:** One-hot encoded `TeamName` and `DriverId` covering historical constructors and the expanded 22-car 2026 grid (including Audi and Cadillac).
+
+### Training Configuration & Validation
+| Parameter / Metric | Value | Notes |
+| :--- | :--- | :--- |
+| **Objective** | `rank:ndcg` | Optimizes top-heavy ranking accuracy |
+| **Trees / Depth** | `n_estimators=100`, `max_depth=2` | Shallow trees to curb overfitting on small race counts |
+| **Learning Rate** | `0.003` | Conservative step size |
+| **Validation Split** | Last 2 completed 2026 rounds | Strict chronological holdout (no random shuffling) |
+| **Validation `NDCG@32`** | **`0.8978`** | Peaked at `0.9113` on iteration 0 |
+
+### Candid Model Analysis
+* **Grid Dominance:** `GridPosition` accounts for **~79%** of feature importance, with `Rolling_Avg_Pos` contributing **~6%**—reflecting how strongly qualifying dictates track position at Yas Marina.
+* **Midfield Tie Scores:** Drivers from P10–P22 currently share a `-0.2310` score because shallow trees (`max_depth=2`) with low learning rate split primarily on top-10 grid thresholds. Adding continuous pace features (qualifying gap to pole, long-run FP2 pace, tire degradation) is the main lever to separate the midfield.
+
+---
+
+## 📁 Repository Structure
+
+```text
+F1_Abu_Dhabi_predictor_2026/
+├── assets/
+│   └── predicted_podium.png             # Podium forecast banner
+├── Historical_race_data_extraction.py   # Pulls 2014–2025 Abu Dhabi GP results via FastF1
+├── Current_2026_race_data_extraction.py # Pulls all completed 2026 season race results
+├── Qualifying_data.py                   # Script stub for Dec 5 qualifying ingestion
+├── Abu_Dhabi.ipynb                      # Preprocessing, XGBRanker training & inference
+├── .gitignore                           # Excludes .venv, f1_cache, and local CSVs
+└── README.md
