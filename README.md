@@ -127,3 +127,41 @@ F1_Abu_Dhabi_predictor_2026/
 ├── Abu_Dhabi.ipynb                      # Preprocessing, XGBRanker training & inference
 ├── .gitignore                           # Excludes .venv, f1_cache, and local CSVs
 └── README.md
+
+```
+## 🏁 2026 Abu Dhabi Grand Prix: Prediction vs. Reality
+
+![Predicted vs. Actual Podium](assets/correct_podium.png)
+
+### Model Highlights (Top 10)
+- **Top-10 Points Accuracy:** **9 / 10** actual points scorers predicted inside the Top 10 (only missing Oliver Bearman in P10).
+- **Podium Accuracy:** **2 / 3** podium finishers called (Max Verstappen and Andrea Kimi Antonelli).
+- **Top-10 MAE:** **2.70 positions** (beat the Top-10 qualifying baseline of **3.40**).
+- **Broke Away from Qualifying:** Correctly predicted pole-sitter Isack Hadjar would fade from P1 to **P7** (finished **P8**), and kept Arvid Lindblad (qualified P9, Lap-1 DNF) outside the Top 10.
+
+### Predicted vs. Actual Classification (Top 10)
+
+| Driver | Team | Grid | Predicted | Actual | Error |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Kimi Antonelli** | Mercedes | P2 | P1 | **P3** | -2 |
+| **Lando Norris** | McLaren | P7 | P2 | **P5*** | -3 |
+| **Max Verstappen** | Red Bull Racing | P4 | P3 | **P1** | +2 |
+| **Charles Leclerc** | Ferrari | P8 | P4 | **P7** | -3 |
+| **Lewis Hamilton** | Ferrari | P6 | P5 | **P6** | -1 |
+| **George Russell** | Mercedes | P3 | P6 | **P4** | +2 |
+| **Isack Hadjar** | Red Bull Racing | P1 | P7 | **P8** | -1 |
+| **Liam Lawson** | Racing Bulls | P10 | P8 | **P13*** | -5 |
+| **Oscar Piastri** | McLaren | P5 | P9 | **P2** | +7 |
+| **Pierre Gasly** | Alpine | P11 | P10 | **P9** | +1 |
+
+*\*Lando Norris and Liam Lawson both received post-race 5-second time penalties. Norris crossed the line P4 before dropping to P5. Oliver Bearman (Haas, qualified P14) claimed the final points position in **P10**.*
+
+### Actual Race Podium (Official Results)
+1. 🥇 **Max Verstappen** — Red Bull Racing (`1:27:36.635`, Started P4)
+2. 🥈 **Oscar Piastri** — McLaren (`+1.672s`, Started P5)
+3. 🥉 **Kimi Antonelli** — Mercedes (`+2.315s`, Started P2)
+
+### Key Takeaways & Iteration Notes
+- **Why the v1.1 Update Mattered:** An earlier baseline run leaned too heavily on single-lap qualifying position and buried Max Verstappen at P5. Rebalancing the features to properly weight historical Yas Marina dominance (5 prior wins) and late-season form pushed Verstappen onto the predicted podium (P3) and pulled Hadjar down to P7—aligning much closer to Sunday's reality.
+- **Biggest Outlier:** **Oscar Piastri** (Predicted P9 → Actual P2, `7` positions error). McLaren gambled on a bold one-stop strategy (Soft → Medium), while Verstappen ran a two-stop (Soft → Medium → Soft) to overtake him on Lap 57.
+- **Next Steps for v2:** Incorporate race-stint tire degradation and live strategy-sensitivity features so strong top-5 qualifiers aren't under-ranked.
